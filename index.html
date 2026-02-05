@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeetingCost.io - See What Your Meetings Really Cost</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            opacity: 0.95;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .cost-display {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .cost-display h2 {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        #totalCost {
+            font-size: 5em;
+            font-weight: 700;
+            margin: 20px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer {
+            font-size: 1.5em;
+            opacity: 0.95;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #f5576c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e04455;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .participants {
+            margin-bottom: 30px;
+        }
+
+        .participants h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .participant-item {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .participant-item input,
+        .participant-item select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .participant-item input[type="number"] {
+            width: 120px;
+        }
+
+        .participant-item select {
+            flex: 1;
+        }
+
+        .remove-btn {
+            padding: 8px 15px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .remove-btn:hover {
+            background: #ff3838;
+        }
+
+        .add-participant {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: 2px dashed transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .add-participant:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+        }
+
+        .stat-box h4 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-box .value {
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .cta {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .cta h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .cta p {
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            opacity: 0.95;
+        }
+
+        .cta button {
+            background: white;
+            color: #f5576c;
+            padding: 18px 40px;
+            font-size: 1.2em;
+        }
+
+        .cta button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .pricing {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .pricing-card {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .pricing-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .pricing-card .price {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin: 15px 0;
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .pricing-card li {
+            padding: 8px 0;
+            opacity: 0.95;
+        }
+
+        .pricing-card li:before {
+            content: "✓ ";
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .disabled {
+            opacity: 0.5;
+            cursor: not-allowed !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 MeetingCost.io</h1>
+            <p>See what your meetings really cost in real-time</p>
+        </div>
+
+        <div class="card">
+            <div class="cost-display">
+                <h2>Total Meeting Cost</h2>
+                <div id="totalCost">$0.00</div>
+                <div class="timer" id="timer">00:00:00</div>
+                <div class="controls">
+                    <button class="btn-primary" id="startBtn" onclick="startMeeting()">Start Meeting</button>
+                    <button class="btn-secondary disabled" id="pauseBtn" onclick="pauseMeeting()" disabled>Pause</button>
+                    <button class="btn-danger disabled" id="resetBtn" onclick="resetMeeting()" disabled>Reset</button>
+                </div>
+            </div>
+
+            <div class="participants">
+                <h3>Meeting Participants</h3>
+                <div id="participantsList"></div>
+                <button class="add-participant" onclick="addParticipant()">+ Add Participant</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <h4>Participants</h4>
+                    <div class="value" id="participantCount">0</div>
+                </div>
+                <div class="stat-box">
+                    <h4>Cost Per Minute</h4>
+                    <div class="value" id="costPerMinute">$0</div>
+                </div>
+                <div class="stat-box">
+                    <h4>Cost Per Hour</h4>
+                    <div class="value" id="costPerHour">$0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cta">
+            <h2>Want More Features?</h2>
+            <p>Upgrade to Pro and save meeting data, get analytics, and integrate with Slack/Teams</p>
+
+            <div class="pricing">
+                <div class="pricing-card">
+                    <h3>Free</h3>
+                    <div class="price">$0</div>
+                    <ul>
+                        <li>Real-time cost calculator</li>
+                        <li>Unlimited participants</li>
+                        <li>Basic timer</li>
+                    </ul>
+                </div>
+                <div class="pricing-card" style="border: 3px solid white; background: rgba(255, 255, 255, 0.3);">
+                    <h3>Pro</h3>
+                    <div class="price">$9<span style="font-size: 0.4em;">/mo</span></div>
+                    <ul>
+                        <li>Save meeting history</li>
+                        <li>Analytics & reports</li>
+                        <li>Team collaboration</li>
+                        <li>Slack/Teams integration</li>
+                        <li>Custom salary presets</li>
+                    </ul>
+                    <button class="btn-primary" style="width: 100%; margin-top: 10px;">Coming Soon!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let participants = [];
+        let isRunning = false;
+        let seconds = 0;
+        let interval = null;
+
+        const roles = [
+            { name: 'Junior Developer', salary: 60000 },
+            { name: 'Developer', salary: 80000 },
+            { name: 'Senior Developer', salary: 120000 },
+            { name: 'Team Lead', salary: 140000 },
+            { name: 'Project Manager', salary: 90000 },
+            { name: 'Product Manager', salary: 110000 },
+            { name: 'Designer', salary: 75000 },
+            { name: 'Senior Designer', salary: 95000 },
+            { name: 'QA Engineer', salary: 70000 },
+            { name: 'DevOps Engineer', salary: 110000 },
+            { name: 'Engineering Manager', salary: 160000 },
+            { name: 'Director', salary: 180000 },
+            { name: 'VP', salary: 220000 },
+            { name: 'C-Level Executive', salary: 300000 }
+        ];
+
+        function addParticipant(role = roles[1], salary = roles[1].salary) {
+            const id = Date.now();
+            participants.push({ id, role: role.name, salary });
+            renderParticipants();
+            updateStats();
+        }
+
+        function removeParticipant(id) {
+            participants = participants.filter(p => p.id !== id);
+            renderParticipants();
+            updateStats();
+        }
+
+        function renderParticipants() {
+            const list = document.getElementById('participantsList');
+            list.innerHTML = participants.map(p => `
+                <div class="participant-item">
+                    <select onchange="updateRole(${p.id}, this.value)">
+                        ${roles.map(r => `
+                            <option value="${r.salary}" ${p.salary === r.salary ? 'selected' : ''}>
+                                ${r.name} ($${(r.salary / 1000).toFixed(0)}k/year)
+                            </option>
+                        `).join('')}
+                    </select>
+                    <input type="number" value="${p.salary}"
+                           onchange="updateSalary(${p.id}, this.value)"
+                           placeholder="Annual salary">
+                    <button class="remove-btn" onclick="removeParticipant(${p.id})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function updateRole(id, salary) {
+            const participant = participants.find(p => p.id === id);
+            if (participant) {
+                participant.salary = parseFloat(salary);
+                updateStats();
+            }
+        }
+
+        function updateSalary(id, salary) {
+            const participant = participants.find(p => p.id === id);
+            if (participant) {
+                participant.salary = parseFloat(salary) || 0;
+                renderParticipants();
+                updateStats();
+            }
+        }
+
+        function calculateCostPerSecond() {
+            const totalAnnualCost = participants.reduce((sum, p) => sum + p.salary, 0);
+            const workHoursPerYear = 2080; // Standard 40 hours/week * 52 weeks
+            const costPerHour = totalAnnualCost / workHoursPerYear;
+            const costPerSecond = costPerHour / 3600;
+            return costPerSecond;
+        }
+
+        function updateCost() {
+            const costPerSecond = calculateCostPerSecond();
+            const totalCost = costPerSecond * seconds;
+            document.getElementById('totalCost').textContent = `$${totalCost.toFixed(2)}`;
+        }
+
+        function updateTimer() {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            document.getElementById('timer').textContent =
+                `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function updateStats() {
+            document.getElementById('participantCount').textContent = participants.length;
+
+            const costPerSecond = calculateCostPerSecond();
+            const costPerMinute = costPerSecond * 60;
+            const costPerHour = costPerSecond * 3600;
+
+            document.getElementById('costPerMinute').textContent = `$${costPerMinute.toFixed(2)}`;
+            document.getElementById('costPerHour').textContent = `$${costPerHour.toFixed(0)}`;
+        }
+
+        function startMeeting() {
+            if (participants.length === 0) {
+                alert('Please add at least one participant!');
+                return;
+            }
+
+            isRunning = true;
+            document.getElementById('startBtn').textContent = 'Running...';
+            document.getElementById('startBtn').classList.add('disabled');
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').classList.remove('disabled');
+            document.getElementById('pauseBtn').disabled = false;
+            document.getElementById('resetBtn').classList.remove('disabled');
+            document.getElementById('resetBtn').disabled = false;
+
+            interval = setInterval(() => {
+                seconds++;
+                updateTimer();
+                updateCost();
+            }, 1000);
+        }
+
+        function pauseMeeting() {
+            isRunning = false;
+            clearInterval(interval);
+            document.getElementById('startBtn').textContent = 'Resume';
+            document.getElementById('startBtn').classList.remove('disabled');
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').classList.add('disabled');
+            document.getElementById('pauseBtn').disabled = true;
+        }
+
+        function resetMeeting() {
+            isRunning = false;
+            clearInterval(interval);
+            seconds = 0;
+            updateTimer();
+            updateCost();
+            document.getElementById('startBtn').textContent = 'Start Meeting';
+            document.getElementById('startBtn').classList.remove('disabled');
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').classList.add('disabled');
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('resetBtn').classList.add('disabled');
+            document.getElementById('resetBtn').disabled = true;
+        }
+
+        // Initialize with 3 sample participants
+        addParticipant(roles[1], roles[1].salary);
+        addParticipant(roles[4], roles[4].salary);
+        addParticipant(roles[2], roles[2].salary);
+    </script>
+</body>
+</html>
